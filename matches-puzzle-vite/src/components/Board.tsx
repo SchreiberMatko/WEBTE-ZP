@@ -3,8 +3,12 @@ import Match from './Match';
 import { symbolToGrid } from '../logic/symbols';
 import './Board.css';
 
+type BoardProps = {
+  symbols: string[];
+};
+
 // Draws the symbols with their slots, and the matches on top of them.
-function Board({ symbols }) {
+function Board({ symbols }: BoardProps) {
   // Worked out once here, so the slots and the matches always agree.
   const grids = symbols.map(symbolToGrid);
 

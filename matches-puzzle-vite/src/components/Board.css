@@ -46,11 +46,11 @@
 .slot-8 { --x: 0.5; --y: 0.7; --angle: 0deg; }
 .slot-9 { --x: 0;   --y: 1.3; --angle: 270deg; }
 
-/* Diagonal slots, centred on the middle of the symbol (y = 1).
-   A diagonal match is 0.7071 high and 0.7071 wide, and both kinds start at
-   their left end, so x is the left edge like in relativePosition().
-   225deg = increasing (starts at the bottom-left end, half a height below 1),
-   315deg = decreasing (starts at the top-left end, half a height above 1). */
+/* Diagonal slots. A diagonal match is 0.7071 high and 0.7071 wide.
+   10 and 12 are in the upper half (y 0.7 to 1.4), 11 and 13 in the lower half
+   (y 1.4 to 2.1). Both kinds start at their left end:
+   225deg = increasing (/), starts at the bottom-left end,
+   315deg = decreasing (\), starts at the top-left end. */
 .slot-10 { --x: 0.3; --y: 1.4; --angle: 225deg; }
 .slot-11 { --x: 0.3; --y: 2.1; --angle: 225deg; }
 .slot-12 { --x: 0.3; --y: 0.7; --angle: 315deg; }
