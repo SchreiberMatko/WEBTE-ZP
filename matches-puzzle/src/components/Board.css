@@ -1,0 +1,57 @@
+.board {
+  --unit: 60px;        /* length of one match */
+  --thickness: 6px;    /* width of one match */
+  --symbol-width: 1.6; /* in match lengths, includes the gap to the next symbol */
+  position: relative;
+  width: fit-content;
+  margin: 40px auto;
+}
+
+.symbol-grid {
+  display: flex;
+}
+
+.symbol {
+  position: relative;
+  width: calc(var(--symbol-width) * var(--unit));
+  height: calc(2 * var(--unit));
+}
+
+/* A slot and the match in it get the same box.
+   (--x, --y) is where the match starts, in match lengths from the symbol's
+   top-left corner, and the match is turned around that point by --angle.
+   A slot is inside its symbol, so it has no --symbol-index (0).
+   A match is drawn on the board, so --symbol-index moves it to its symbol. */
+.slot,
+.match {
+  position: absolute;
+  left: calc((var(--symbol-index, 0) * var(--symbol-width) + var(--x)) * var(--unit) - var(--thickness) / 2);
+  top: calc(var(--y) * var(--unit));
+  width: var(--thickness);
+  height: var(--unit);
+  transform-origin: top center;
+  transform: rotate(var(--angle));
+}
+
+/* Slot positions, from relativePosition() in your Match.js.
+   0deg = vertical, 270deg = horizontal (starts at the left end). */
+.slot-0 { --x: 0;   --y: 0;   --angle: 0deg; }
+.slot-1 { --x: 0;   --y: 1;   --angle: 0deg; }
+.slot-2 { --x: 0;   --y: 0;   --angle: 270deg; }
+.slot-3 { --x: 0;   --y: 1;   --angle: 270deg; }
+.slot-4 { --x: 0;   --y: 2;   --angle: 270deg; }
+.slot-5 { --x: 1;   --y: 0;   --angle: 0deg; }
+.slot-6 { --x: 1;   --y: 1;   --angle: 0deg; }
+.slot-7 { --x: 0.5; --y: 0.5; --angle: 0deg; }
+.slot-8 { --x: 0.5; --y: 0.7; --angle: 0deg; }
+.slot-9 { --x: 0;   --y: 1.3; --angle: 270deg; }
+
+/* Diagonal slots, centred on the middle of the symbol (y = 1).
+   A diagonal match is 0.7071 high and 0.7071 wide, and both kinds start at
+   their left end, so x is the left edge like in relativePosition().
+   225deg = increasing (starts at the bottom-left end, half a height below 1),
+   315deg = decreasing (starts at the top-left end, half a height above 1). */
+.slot-10 { --x: 0.3; --y: 1.4; --angle: 225deg; }
+.slot-11 { --x: 0.3; --y: 2.1; --angle: 225deg; }
+.slot-12 { --x: 0.3; --y: 0.7; --angle: 315deg; }
+.slot-13 { --x: 0.3; --y: 1.4; --angle: 315deg; }
