@@ -1,6 +1,7 @@
+/* No max-width: the board grows when blank symbols are added, and it stays
+   centred only while it fits inside .app. */
 .app {
-  max-width: 720px;
-  margin: 0 auto;
   padding: 32px 16px;
   text-align: center;
+  user-select: none; /* dragging the mouse does not select text */
 }

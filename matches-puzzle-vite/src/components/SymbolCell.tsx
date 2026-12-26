@@ -1,16 +1,21 @@
+import type { CSSProperties } from 'react';
 import Slot from './Slot';
-
-const SLOT_NUMBERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+import { SLOTS } from '../logic/slots';
 
 type SymbolCellProps = {
+  left: number;
   grid: number[];
+  // Whether to highlight it red.
+  wrong: boolean;
 };
 
 // One symbol: all of its slots, each one knowing whether it has a match.
-function SymbolCell({ grid }: SymbolCellProps) {
+// --left puts it where its left side is (see Board.css). In a wrong symbol,
+// the slots with a match are red.
+function SymbolCell({ left, grid, wrong }: SymbolCellProps) {
   return (
-    <div className="symbol">
-      {SLOT_NUMBERS.map(number => (
+    <div className="symbol" data-wrong={wrong} style={{ '--left': left } as CSSProperties}>
+      {SLOTS.map((_, number) => (
         <Slot key={number} number={number} occupied={grid.includes(number)} />
       ))}
     </div>

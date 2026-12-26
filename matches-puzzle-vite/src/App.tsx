@@ -5,7 +5,8 @@ function App() {
   return (
     <main className="app">
       <h1>Matches puzzle</h1>
-      <Board symbols={['1', '0', '<', '2', '>', '3']} />
+      {/* maxMoves: how many matches may be moved. */}
+      <Board symbols={['1', '0', '<', '2', '>', '3']} maxMoves={2} />
     </main>
   );
 }

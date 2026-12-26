@@ -14,7 +14,7 @@ import type { GameMode } from '../components/Game';
 
 const ARABIC_GRIDS: Record<string, number[][]> = {
   '0': [[0, 1, 2, 4, 5, 6]],
-  '1': [[5, 6]],
+  '1': [[5, 6], [0,1]],
   '2': [[1, 2, 3, 4, 5]],
   '3': [[2, 3, 4, 5, 6]],
   '4': [[0, 3, 5, 6]],
