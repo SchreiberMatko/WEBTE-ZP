@@ -32,7 +32,7 @@
 .slot,
 .match {
   position: absolute;
-  left: calc(var(--x) * var(--unit) - var(--thickness) / 2);
+  left: calc(50% + var(--x) * var(--unit) - var(--thickness) / 2);
   top: calc((var(--y) - 0.5) * var(--unit));
   width: var(--thickness);
   height: var(--unit);
@@ -123,4 +123,17 @@
 .goal {
   margin: 24px 0 0;
   font-size: 20px;
+}
+
+.sensor-instructions {
+  display: none;
+}
+
+@media (max-width: 768px) and (pointer: coarse) {
+  .sensor-instructions {
+    display: block;
+    margin: 16px auto;
+    font-size: 14px;
+    line-height: 1.5;
+  }
 }

@@ -16,6 +16,8 @@ type MatchProps = {
   onRelease: () => void;
   // Called when the match is let go after a drag, with how far it was dragged, in pixels.
   onDrop: (dx: number, dy: number) => void;
+  // Recording callback
+  onDragFrame: () => void;
   // Called on a click, or when R is pressed while the pointer is on the match.
   onRotate: () => void;
   // Called on a right click.
@@ -29,7 +31,7 @@ type Drag = { startX: number; startY: number; x: number; y: number };
 const CLICK_DISTANCE = 3;
 
 // One match drawn on the board. While it is dragged, "translate" moves it.
-function Match({ x, y, angle, burned, outside, onGrab, onRelease, onDrop, onRotate, onReset }: MatchProps) {
+function Match({ x, y, angle, burned, outside, onGrab, onRelease, onDrop, onDragFrame, onRotate, onReset }: MatchProps) {
   // null when the match is not being dragged.
   const [drag, setDrag] = useState<Drag | null>(null);
   // Whether the pointer is on the match. While it is dragged, it always is.
@@ -44,9 +46,16 @@ function Match({ x, y, angle, burned, outside, onGrab, onRelease, onDrop, onRota
       if (event.key.toLowerCase() === 'r' && !event.repeat) onRotate();
     }
 
+
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [hovered, onRotate]);
+
+  useEffect(() => {
+    if (drag) {
+      onDragFrame();
+    }
+  }, [drag]);
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return; // only the left button drags, the right one resets

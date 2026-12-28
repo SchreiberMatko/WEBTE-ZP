@@ -25,10 +25,19 @@ function App() {
     const totalPuzzles = counts[mode];
 
     const [isTilted, setIsTilted] = useState(false);
+    const [resetSignal, setResetSignal] = useState(0);
 
     return (
         <main className="app">
             <h1>Matches puzzle</h1>
+
+            <p className="sensor-instructions">For better playing experience tilt your phone sideways to the right.</p>
+
+            <div className="sensor-instructions">
+                <p><strong>Mobile Sensors Controls</strong></p>
+                <p>Shake will reset puzzle.</p>
+                <p>Tilt to left will reveal answer.</p>
+            </div>
 
             <ModeSelector
                 mode={mode}
@@ -36,8 +45,12 @@ function App() {
             />
             <DeviceSensors
                 onTiltLeft={setIsTilted}
-                onShake={() => setIsTilted(false)}
+                onShake={() => {
+                    setIsTilted(false);
+                    setResetSignal(prev => prev + 1);
+                }}
             />
+
 
             {totalPuzzles > 0 && (
                 <Board
@@ -46,6 +59,7 @@ function App() {
                     puzzle={PUZZLES[mode][currentIndex]}
                     showSolution={isTilted}
                     onReset={() => setIsTilted(false)}
+                    resetSignal={resetSignal}
                 />
             )}
 

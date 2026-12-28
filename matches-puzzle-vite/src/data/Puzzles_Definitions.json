@@ -18,7 +18,7 @@
       "start": "5+7=2",
       "goal" : "the equation true",
       "maxMoves": 1,
-      "hint": "9 is too large",
+      "hint": "5 is too small",
       "solution": "9-7=2"
     },
     {
