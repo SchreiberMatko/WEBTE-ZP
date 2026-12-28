@@ -1,0 +1,163 @@
+{
+  "arabic": [
+    {
+      "start": "10<2>3",
+      "goal" : "the equation true",
+      "maxMoves": 2,
+      "hint": "10 is a large number",
+      "solution": "0<8>3"
+    },
+    {
+      "start": "6+4=4",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "6 can be turned into something less",
+      "solution": "0+4=4"
+    },
+    {
+      "start": "5+7=2",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "9 is too large",
+      "solution": "9-7=2"
+    },
+    {
+      "start": "8+5-6=4",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "6 can be turned into something",
+      "solution": "8+5-9=4"
+    },
+    {
+      "start": "9-2-6=7",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "6 can be turned into something",
+      "solution": "9-2-0=7"
+    },
+    {
+      "start": "5+5+4=5",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "maybe one minus will help",
+      "solution": "5+5-4=6"
+    }
+  ],
+  "roman": [
+    {
+      "start": "IV-I=IV",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "minus is not ideal",
+      "solution": "IV+I=V"
+    },
+    {
+      "start": "V=III-II",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "mirror would help here",
+      "solution": "V-III=II"
+    },
+    {
+      "start": "XI=X-I",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "operators are not in the right order",
+      "solution": "XI-X=I"
+    },
+    {
+      "start": "X-V=X",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "two tens are too much maybe two of the other number would help",
+      "solution": "X-V=V"
+    },
+    {
+      "start": "XI-XX=IX",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "you got it i believe in you",
+      "solution": "XI=XX-IX"
+    },
+    {
+      "start": "VII+V=I-I",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "sometimes minus is plus and otherwise",
+      "solution": "VII-V=I+I"
+    }
+  ],
+  "geometry": [
+    {
+      "shapes": [[3, 90], [3, 330], [3, 210]],
+      "goal": "4 triangles",
+      "maxMoves": 5,
+      "hint": "",
+      "solution": ""
+    },
+    {
+      "shapes": [[2, 90], [2, 330], [2, 210]],
+      "goal": "2 triangles",
+      "maxMoves": 2,
+      "hint": "",
+      "solution": ""
+    },
+    {
+      "shapes": [
+        [2, 90], [2, 330], [2, 210],
+        [1, 90], [1, 30], [1, 270], [1, 150]
+      ],
+      "goal": "3 triangles",
+      "maxMoves": 2,
+      "hint": "",
+      "solution": ""
+    },
+    {
+      "shapes": [
+        [1, 30], [1, 90], [1, 150],
+        [1, 210], [1, 270], [1, 330]
+      ],
+      "goal": "2 triangles",
+      "maxMoves": 4,
+      "hint": "",
+      "solution": ""
+    },
+    {
+      "shapes": [
+        [1, 30], [1, 90], [1, 150],
+        [1, 210], [1, 270], [1, 330],
+        [2, 90], [1, 210], [2, 330],
+        [1, 90], [2, 210]
+      ],
+      "goal": "4 triangles",
+      "maxMoves": 3,
+      "hint": "",
+      "solution": ""
+    },
+    {
+      "shapes": [[3, 90], [1, 180], [3, 270], [1, 0]],
+      "goal": "2 squares",
+      "maxMoves": 2,
+      "hint": "",
+      "solution": ""
+    },
+    {
+      "shapes": [[2, 90], [2, 180], [2, 270], [2, 0]],
+      "goal": "2 squares",
+      "maxMoves": 4,
+      "hint": "",
+      "solution": ""
+    },
+    {
+      "shapes": [
+        [2, 90], [2, 180], [2, 270], [2, 0],
+        [1, 90], [2, 180], [1, 270],
+        [1, 0], [2, 90]
+      ],
+      "goal": "3 squares",
+      "maxMoves": 3,
+      "hint": "",
+      "solution": ""
+    }
+  ]
+}

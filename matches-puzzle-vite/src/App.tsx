@@ -1,62 +1,61 @@
 import { useState } from 'react';
 import Board from './components/Board';
+import ModeSelector from './components/ModeSelector';
+import PuzzleControls from './components/PuzzleControls';
 import { gameModes, type GameMode } from './components/Game';
-import { GEOMETRY_LEVELS } from './data/levels';
-import type { Puzzle } from './logic/modes';
-import { startRoman } from './logic/roman';
-import { startBoard } from './logic/row';
+import { PUZZLES } from './logic/puzzles';
+import { usePuzzleProgress } from './hooks/usePuzzleProgress';
 import './App.css';
-
-// The puzzles of each game mode. maxMoves: how many matches may be moved.
-const PUZZLES: Record<GameMode, Puzzle[]> = {
-  [gameModes.ARABIC]: [{ start: startBoard([...'10<2>3']), maxMoves: 2 }],
-  [gameModes.ROMAN]: [{ start: startRoman([...'IV+I=XII']), maxMoves: 1 }],
-  [gameModes.GEOMETRY]: GEOMETRY_LEVELS,
-};
-const MODES = [
-  { value: gameModes.ARABIC, name: 'Arabic' },
-  { value: gameModes.ROMAN, name: 'Roman' },
-  { value: gameModes.GEOMETRY, name: 'Geometry' },
-];
-
-// A random puzzle of the mode: its place in the list, but not the same one as before.
-function randomPuzzle(mode: GameMode, before?: number) {
-  const others = [...PUZZLES[mode].keys()].filter(index => index !== before);
-  return others[Math.floor(Math.random() * others.length)];
-}
+import DeviceSensors from "./components/DeviceSensors.tsx";
 
 function App() {
-  const [mode, setMode] = useState<GameMode>(gameModes.ARABIC);
-  const [index, setIndex] = useState(0);
+    const [mode, setMode] = useState<GameMode>(gameModes.ARABIC);
 
-  return (
-    <main className="app">
-      <h1>Matches puzzle</h1>
-      <div className="modes">
-        {MODES.map(({ value, name }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={value === mode}
-            onClick={() => {
-              if (value === mode) return;
-              setMode(value);
-              setIndex(randomPuzzle(value));
-            }}
-          >
-            {name}
-          </button>
-        ))}
-        {PUZZLES[mode].length > 1 && (
-          <button type="button" onClick={() => setIndex(randomPuzzle(mode, index))}>
-            New puzzle
-          </button>
-        )}
-      </div>
-      {/* The key makes a new Board for each puzzle, so it starts from the beginning. */}
-      <Board key={`${mode}-${index}`} mode={mode} puzzle={PUZZLES[mode][index]} />
-    </main>
-  );
+    const counts: Record<GameMode, number> = {
+        [gameModes.ARABIC]: PUZZLES[gameModes.ARABIC].length,
+        [gameModes.ROMAN]: PUZZLES[gameModes.ROMAN].length,
+        [gameModes.GEOMETRY]: PUZZLES[gameModes.GEOMETRY].length
+    };
+
+    const { progress, nextPuzzle } = usePuzzleProgress(counts);
+
+    const currentProgress = progress[mode];
+    const currentIndex = currentProgress.order[currentProgress.position];
+
+    const totalPuzzles = counts[mode];
+
+    const [isTilted, setIsTilted] = useState(false);
+
+    return (
+        <main className="app">
+            <h1>Matches puzzle</h1>
+
+            <ModeSelector
+                mode={mode}
+                onChange={setMode}
+            />
+            <DeviceSensors
+                onTiltLeft={setIsTilted}
+                onShake={() => setIsTilted(false)}
+            />
+
+            {totalPuzzles > 0 && (
+                <Board
+                    key={`${mode}-${currentIndex}`}
+                    mode={mode}
+                    puzzle={PUZZLES[mode][currentIndex]}
+                    showSolution={isTilted}
+                    onReset={() => setIsTilted(false)}
+                />
+            )}
+
+            <PuzzleControls
+                current={currentProgress.position + 1}
+                total={totalPuzzles}
+                onNext={() => nextPuzzle(mode)}
+            />
+        </main>
+    );
 }
 
 export default App;

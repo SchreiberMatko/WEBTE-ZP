@@ -14,6 +14,10 @@ export type Puzzle = {
   maxMoves: number;
   // What to make, only in the geometry mode. For example "4 triangles".
   goal?: string;
+  //hint for the problem
+  hint?: string;
+  // Solution to the problem
+  solution: string;
 };
 
 type Rules = {

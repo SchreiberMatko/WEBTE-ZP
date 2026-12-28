@@ -11,11 +11,13 @@ import './Board.css';
 type BoardProps = {
   mode: GameMode;
   puzzle: Puzzle;
+    showSolution: boolean;
+    onReset: () => void;
 };
 
 // Draws the symbols with their slots, the matches on top of them, and the equation
 // (or the shapes) they made at the last Submit under them.
-function Board({ mode, puzzle }: BoardProps) {
+function Board({ mode, puzzle, showSolution, onReset  }: BoardProps) {
   const { start, maxMoves, goal } = puzzle;
   // What is different in this game mode (see logic/modes.ts).
   const rules = RULES[mode];
@@ -52,6 +54,10 @@ function Board({ mode, puzzle }: BoardProps) {
 
   // Away from where it started.
   const moved = (match: MatchState) => isMoved(match, rules.range);
+
+  // For hint and solution buttons
+  const [showHint, setShowHint] = useState(false);
+  const [solutionButtonOpen, setSolutionButtonOpen] = useState(false);
 
   function moveMatch(index: number, changes: Partial<MatchState>) {
     const newMatches = matches.map((match, i) => (i === index ? { ...match, ...changes } : match));
@@ -98,16 +104,61 @@ function Board({ mode, puzzle }: BoardProps) {
       </div>
       <p className={`equation${error ? ' error' : ''}`}>{error ? 'Error' : equation}</p>
       <p className={`result${problem ? ' error' : ''}`}>{checked && !error && (problem ?? 'Success!')}</p>
-      <button
-        type="button"
-        className="submit"
-        onClick={() => {
-          setSubmitted(board);
-          setChecked(true);
-        }}
-      >
-        Submit
-      </button>
+        <div className="board-controls">
+            <button
+                type="button"
+                className="submit"
+                onClick={() => {
+                    setSubmitted(board);
+                    setChecked(true);
+                }}
+            >
+                Submit
+            </button>
+
+            <button
+                type="button"
+                className="submit"
+                onClick={() => {
+                    setBoard(start);
+                    setSubmitted(start);
+                    setChecked(false);
+                    setShowHint(false);
+                    setSolutionButtonOpen(false);
+                    onReset();
+                }}
+            >
+                Reset
+            </button>
+
+            <button
+                type="button"
+                className="submit"
+                onClick={() => setShowHint(!showHint)}
+            >
+                Hint
+            </button>
+
+            <button
+                type="button"
+                className="submit"
+                onClick={() => setSolutionButtonOpen(!solutionButtonOpen)}
+            >
+                Solution
+            </button>
+        </div>
+
+        {showHint && (
+            <p className="hint">
+                Hint: {puzzle.hint || 'No hint available.'}
+            </p>
+        )}
+
+        {(showSolution || solutionButtonOpen) && (
+            <p className="solution">
+                Solution: {puzzle.solution || 'No solution available.'}
+            </p>
+        )}
     </>
   );
 }
