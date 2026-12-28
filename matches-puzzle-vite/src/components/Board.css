@@ -1,9 +1,11 @@
-/* --unit (the length of a match) and --thickness (its width) come from Board.tsx. */
+/* --unit (the length of a match), --thickness (its width), --height (how many
+   matches high the symbols are) and --diagonal (how far a diagonal match leans, in
+   degrees) come from Board.tsx. */
 .board {
   position: relative;
   /* Everything inside is placed by hand (position: absolute), so it does not
      give the board a height: the board gets the height of a symbol. */
-  height: calc(2 * var(--unit));
+  height: calc(var(--height) * var(--unit));
   margin: 40px 0;
 }
 
@@ -67,6 +69,12 @@
     0 calc(100% - var(--point)),
     0 var(--point)
   );
+}
+
+/* The less diagonal matches lean, the closer the two matches of an X are, so the
+   hitbox is slimmer. Otherwise the upper one would cover most of the other. */
+.match[data-diagonal='true']::before {
+  --grab: min(10px, var(--diagonal) * 0.3px);
 }
 
 .match.dragging {

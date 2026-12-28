@@ -81,6 +81,7 @@ function Match({ x, y, angle, burned, outside, onGrab, onRelease, onDrop, onRota
     <div
       className={`match${drag ? ' dragging' : ''}`}
       data-outside={outside}
+      data-diagonal={angle % 90 !== 0}
       style={style}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

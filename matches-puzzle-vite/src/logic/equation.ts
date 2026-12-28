@@ -25,16 +25,17 @@ function isTrue(left: number, sign: string, right: number) {
   return !equal && (sign === '<' ? difference < 0 : difference > 0);
 }
 
-// Returns what is wrong with the equation, or null when it is true.
+// Returns what is wrong with the equation, or null when it is true. "comparisons"
+// is only for the message: Roman equations have no < and >.
 // In the patterns, \D is anything but a digit, so a sign.
-export function checkEquation(equation: string): string | null {
+export function checkEquation(equation: string, comparisons = '=, < or >'): string | null {
   if (/\D$/.test(equation)) return 'The equation cannot end with a sign.';
   if (/^[^\d+-]/.test(equation)) return 'The equation can only start with a number, + or -.';
   // Only a - can follow another sign, and only after =, < or >, as in 5>-2.
   if (/[-+*/]\D|[=<>][^\d-]/.test(equation)) return 'There cannot be two or more signs in a row.';
 
   const signs = equation.match(/[=<>]/g);
-  if (!signs) return 'The equation needs =, < or >.';
+  if (!signs) return `The equation needs ${comparisons}.`;
 
   // signs[i] is between values[i] and values[i + 1].
   const values = equation.split(/[=<>]/).map(calculate);

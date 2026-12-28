@@ -1,7 +1,8 @@
 // The row of symbols on the board. Plain functions only, no React in this file.
 // Positions are in match lengths, see slots.ts.
-import { symbolToGrid } from './symbols';
-import { findSlot, GAP, RANGE, rotationOf, SLOTS, THICKNESS, UNIT, type Stick } from './slots';
+import { rotationOf } from './rotations';
+import { gridToSymbol, symbolToGrid } from './symbols';
+import { findSlot, GAP, SLOTS, THICKNESS, UNIT, type Stick } from './slots';
 
 // The most symbols the row can have.
 export const MAX_SYMBOLS = 10;
@@ -13,13 +14,13 @@ const SYMBOL_WIDTH = 1 + THICKNESS / UNIT;
 // A match: where it is now, and where it started (right click puts it back there).
 export type MatchState = Stick & { home: Stick };
 
-// A match is back where it started when it would count in its first slot again:
-// turned the same way (standing, lying, ...) and its middle within RANGE of
-// where it started. Otherwise it has been moved, and it is drawn burned.
-export function isMoved(match: MatchState) {
+// A match is back where it started when it is turned the same way (standing, lying,
+// ...) and its middle is within "range" of where it started. Otherwise it has been
+// moved, and it is drawn burned.
+export function isMoved(match: MatchState, range: number) {
   const { home } = match;
   const turned = rotationOf(match.angle) !== rotationOf(home.angle);
-  return turned || Math.hypot(match.x - home.x, match.y - home.y) > RANGE;
+  return turned || Math.hypot(match.x - home.x, match.y - home.y) > range;
 }
 
 export type BoardState = {
@@ -27,6 +28,22 @@ export type BoardState = {
   lefts: number[];
   matches: MatchState[];
 };
+
+// Which symbols the matches make.
+export type Reading = {
+  // Which symbol and which of its slots each match is in, null when in none.
+  places: ({ symbol: number; slot: number } | null)[];
+  // The slots with a match, for each symbol.
+  grids: number[][];
+  // The symbols from left to right, undefined for one that is not known.
+  found: (string | undefined)[];
+};
+
+export function readRow({ lefts, matches }: BoardState): Reading {
+  const places = matches.map(match => findSlot(lefts, match));
+  const grids = lefts.map((_, symbol) => places.flatMap(p => (p?.symbol === symbol ? [p.slot] : [])));
+  return { places, grids, found: grids.map(gridToSymbol) };
+}
 
 // The symbols next to each other with a GAP between them, in the middle of the board.
 export function startBoard(symbols: string[]): BoardState {

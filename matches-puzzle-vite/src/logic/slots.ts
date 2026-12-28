@@ -1,6 +1,6 @@
 // Where things are. Plain functions only, no React in this file.
 // Positions are in match lengths: x from the middle of the board, y from its top.
-import { ROTATIONS } from './rotations';
+import { rotationOf } from './rotations';
 
 // Sizes in pixels. Board.tsx gives UNIT and THICKNESS to the CSS too.
 export const UNIT = 60; // the length of a match
@@ -34,11 +34,6 @@ export const SLOTS: Stick[] = [
   { x: 0.5, y: 1.05, angle: 315 },
   { x: 0.5, y: 1.75, angle: 315 },
 ];
-
-// vertical, horizontal, increasing or decreasing.
-export function rotationOf(angle: number) {
-  return Object.entries(ROTATIONS).find(([, angles]) => angles.includes(angle % 360))?.[0];
-}
 
 // How near a match has to be to a slot to count in it (between their middles).
 export const RANGE = 20 / UNIT;
