@@ -14,12 +14,12 @@ const SYMBOL_WIDTH = 1 + THICKNESS / UNIT;
 // A match: where it is now, and where it started (right click puts it back there).
 export type MatchState = Stick & { home: Stick };
 
-// A match is back where it started when it is turned the same way (standing, lying,
-// ...) and its middle is within "range" of where it started. Otherwise it has been
-// moved, and it is drawn burned.
+// A match is back where it started when it lies the same way (its head can be on the
+// other side) and its middle is within "range" of where it started. Otherwise it has
+// been moved, and it is drawn burned.
 export function isMoved(match: MatchState, range: number) {
   const { home } = match;
-  const turned = rotationOf(match.angle) !== rotationOf(home.angle);
+  const turned = match.angle % 180 !== home.angle % 180;
   return turned || Math.hypot(match.x - home.x, match.y - home.y) > range;
 }
 

@@ -10,8 +10,8 @@ export function rotationOf(angle: number) {
 }
 
 // The next angle when a match is turned: standing, diagonal, lying, diagonal, ...
-// diagonal: how far a diagonal match leans from a standing one.
-export function nextAngle(angle: number, diagonal: number) {
-  const angles = [diagonal, 90, 180 - diagonal, 180, 180 + diagonal, 270, 360 - diagonal];
-  return angles.find(next => next > angle) ?? 0;
+// diagonals: how far diagonal matches can lean from a standing one.
+export function nextAngle(angle: number, diagonals: number[]) {
+  const angles = [90, 180, 270, ...diagonals.flatMap(d => [d, 180 - d, 180 + d, 360 - d])];
+  return angles.sort((a, b) => a - b).find(next => next > angle) ?? 0;
 }

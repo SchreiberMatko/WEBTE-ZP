@@ -118,3 +118,9 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* What to make, in the geometry mode. */
+.goal {
+  margin: 24px 0 0;
+  font-size: 20px;
+}

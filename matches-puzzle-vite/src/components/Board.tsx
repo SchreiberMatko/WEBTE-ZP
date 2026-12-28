@@ -1,25 +1,25 @@
 import { useState, type CSSProperties } from 'react';
+import type { GameMode } from './Game';
 import SymbolGrid from './SymbolGrid';
 import Match from './Match';
 import { THICKNESS, UNIT } from '../logic/slots';
 import { isMoved, type MatchState } from '../logic/row';
-import { RULES, type PlayableMode } from '../logic/modes';
+import { RULES, type Puzzle } from '../logic/modes';
 import { nextAngle } from '../logic/rotations';
 import './Board.css';
 
 type BoardProps = {
-  mode: PlayableMode;
-  symbols: string[];
-  // How many matches the player may move away from where they started.
-  maxMoves: number;
+  mode: GameMode;
+  puzzle: Puzzle;
 };
 
-// Draws the symbols with their slots, the matches on top of them, and the
-// equation they made at the last Submit under them.
-function Board({ mode, symbols, maxMoves }: BoardProps) {
+// Draws the symbols with their slots, the matches on top of them, and the equation
+// (or the shapes) they made at the last Submit under them.
+function Board({ mode, puzzle }: BoardProps) {
+  const { start, maxMoves, goal } = puzzle;
   // What is different in this game mode (see logic/modes.ts).
   const rules = RULES[mode];
-  const [board, setBoard] = useState(() => rules.start(symbols));
+  const [board, setBoard] = useState(start);
   const { lefts, matches } = board;
   // The board as it was when Submit was last clicked. The equation and the red
   // highlights are read from this one, not from where the matches are now.
@@ -33,8 +33,8 @@ function Board({ mode, symbols, maxMoves }: BoardProps) {
   // An error: a symbol that is not known, or a match that is not in any symbol.
   const error = found.includes(undefined) || places.includes(null);
   const equation = found.join('');
-  // What is wrong with the equation, or null when it is true.
-  const problem = rules.check(equation);
+  // What is wrong with the equation, or null when the puzzle is solved.
+  const problem = rules.check(equation, goal);
 
   // Grabbed now, or moved since the last Submit. (moveMatch makes a new object, so
   // a moved match is not the same one anymore.)
@@ -65,11 +65,16 @@ function Board({ mode, symbols, maxMoves }: BoardProps) {
     '--unit': `${UNIT}px`,
     '--thickness': `${THICKNESS}px`,
     '--height': rules.height,
-    '--diagonal': rules.diagonal,
+    '--diagonal': Math.min(...rules.diagonals),
   } as CSSProperties;
 
   return (
     <>
+      {goal && (
+        <p className="goal">
+          Move {maxMoves} matches to make {goal}
+        </p>
+      )}
       {/* No browser menu on a right click, on the board or on a match. */}
       <div className="board" style={style} onContextMenu={event => event.preventDefault()}>
         <SymbolGrid lefts={submitted.lefts} grids={grids} wrong={wrong} />
@@ -86,7 +91,7 @@ function Board({ mode, symbols, maxMoves }: BoardProps) {
             onGrab={() => setGrabbed(index)}
             onRelease={() => setGrabbed(null)}
             onDrop={(dx, dy) => moveMatch(index, { x: match.x + dx / UNIT, y: match.y + dy / UNIT })}
-            onRotate={() => moveMatch(index, { angle: nextAngle(match.angle, rules.diagonal) })}
+            onRotate={() => moveMatch(index, { angle: nextAngle(match.angle, rules.diagonals) })}
             onReset={() => moveMatch(index, match.home)}
           />
         ))}
