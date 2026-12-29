@@ -8,6 +8,13 @@
       "solution": "0<8>3"
     },
     {
+      "start": "8-3=9",
+      "goal" : "the equation true",
+      "maxMoves": 2,
+      "hint": "make the minus into something else",
+      "solution": "0=9-9 OR 6+3=9"
+    },
+    {
       "start": "6+4=4",
       "goal" : "the equation true",
       "maxMoves": 1,
@@ -57,6 +64,13 @@
       "maxMoves": 1,
       "hint": "mirror would help here",
       "solution": "V-III=II"
+    },
+    {
+      "start": "VI-I=X",
+      "goal" : "the equation true",
+      "maxMoves": 1,
+      "hint": "V can easily be turned into X",
+      "solution": "VI-I=V OR XI-I=X"
     },
     {
       "start": "XI=X-I",
