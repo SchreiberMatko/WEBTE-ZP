@@ -4,7 +4,7 @@ import { rotationOf } from './rotations';
 
 // Sizes in pixels. Board.tsx gives UNIT and THICKNESS to the CSS too.
 export const UNIT = 60; // the length of a match
-export const THICKNESS = 6; // the width of a match
+export const THICKNESS = 10; // the width of a match
 export const GAP = 20; // between two symbols at the start, and the smallest gap allowed
 
 // A match, or a slot: where its middle is, and its angle in degrees
