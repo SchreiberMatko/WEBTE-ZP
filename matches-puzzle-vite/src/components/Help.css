@@ -72,6 +72,25 @@
   font: inherit;
 }
 
+/* The link to the page about the game */
+.help__more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--target);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  text-underline-offset: 0.25em;
+  transition: opacity var(--transition);
+}
+
+@media (hover: hover) {
+  .help__more:hover {
+    opacity: var(--hover-opacity);
+  }
+}
+
 /* The pictures. The match has the colours of the real one. */
 
 .help__picture {

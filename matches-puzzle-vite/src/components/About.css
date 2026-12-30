@@ -1,0 +1,88 @@
+/* The page about the game (#about). The matches are drawn by the styles of the board (Board.css),
+   only their size is set here. */
+
+.about {
+  user-select: text; /* the game turns it off, but this page is for reading */
+}
+
+.about__back {
+  align-self: flex-start;
+}
+
+.about__part {
+  display: grid;
+  gap: var(--space-lg);
+  padding-top: var(--space);
+  border-top: var(--marker) solid var(--color-text);
+}
+
+.about h2 {
+  font-size: clamp(0.8125rem, 0.65rem + 0.7vw, 1.125rem);
+  letter-spacing: -0.01em;
+}
+
+/* Two columns: the text and the game modes, the puzzle and its solution. On a small screen (not on
+   paper) everything is under each other. */
+.about__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.about__text {
+  row-gap: var(--space);
+}
+
+.about__text ul {
+  display: grid;
+  grid-row: span 2;
+  align-content: start;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about strong {
+  font-weight: 500;
+}
+
+.about figure {
+  margin: 0;
+}
+
+/* The equation is about 7.2 matches wide, so it always fits (cqw = 1% of the width of this box) */
+.about__board {
+  container-type: inline-size;
+  padding: var(--space) 0;
+}
+
+.about__board .board {
+  --unit: min(72px, 100cqw / 7.5);
+  --thickness: calc(var(--unit) / 6);
+  --height: 2;
+  margin: 0;
+}
+
+.about__before {
+  opacity: 0.3;
+}
+
+.about figcaption {
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-line);
+}
+
+.about figcaption strong {
+  display: block;
+}
+
+@media screen and (max-width: 800px) {
+  .about__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about__text ul {
+    grid-row: auto;
+  }
+}

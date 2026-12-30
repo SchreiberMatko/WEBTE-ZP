@@ -1,4 +1,5 @@
-/* Printing (Ctrl+P): only the header, the "How to play" tab and the footer. */
+/* Printing (Ctrl+P). The game: only the header, the "How to play" tab and the footer.
+   The page about the game: everything except the menu. */
 
 @media print {
   /* Black on white paper, also when the system is in dark mode */
@@ -15,7 +16,10 @@
   body::after,
   .stage,
   .sensor-instructions,
-  .help__tab .icon {
+  .help__tab .icon,
+  .help__more,
+  .about__back,
+  .app:has(.about) .modes {
     display: none;
   }
 
@@ -46,8 +50,20 @@
     display: grid;
   }
 
-  .help__control {
+  .help__control,
+  .about figure {
     break-inside: avoid;
+  }
+
+  /* Smaller text and spaces, so the page about the game fits on one sheet */
+  .about,
+  .about__part {
+    gap: var(--space);
+  }
+
+  .about {
+    padding-block: var(--space);
+    font-size: 0.875rem;
   }
 
   /* The pictures are printed finished, not in the middle of a movement */

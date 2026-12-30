@@ -130,6 +130,10 @@
   padding: var(--space-lg) var(--edge) calc(var(--space-lg) * 1.5);
 }
 
+.main[hidden] {
+  display: none;
+}
+
 .stage {
   position: relative;
   display: grid;

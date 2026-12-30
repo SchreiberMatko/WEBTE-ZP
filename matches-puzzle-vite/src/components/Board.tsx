@@ -40,6 +40,7 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
         if (!element) return;
 
         const measure = () => {
+            if (element.clientWidth === 0) return; // hidden behind the page about the game
             setAvailableWidth(element.clientWidth);
             setWindowHeight(document.documentElement.clientHeight);
         };

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import About from './components/About';
 import Board from './components/Board';
 import Help from './components/Help';
 import Logo from './components/Logo';
@@ -36,6 +37,15 @@ function App() {
     const [isTilted, setIsTilted] = useState(false);
     const [resetSignal, setResetSignal] = useState(0);
 
+    // The page about the game has its own address (#about), so the link in the "How to play" tab
+    // and the back button of the browser work.
+    const [showAbout, setShowAbout] = useState(location.hash === '#about');
+    useEffect(() => {
+        const update = () => setShowAbout(location.hash === '#about');
+        window.addEventListener('hashchange', update);
+        return () => window.removeEventListener('hashchange', update);
+    }, []);
+
     return (
         <div className="app">
             <header className="site-header">
@@ -43,7 +53,10 @@ function App() {
                 <Logo />
                 <ModeSelector
                     mode={mode}
-                    onChange={setMode}
+                    onChange={value => {
+                        setMode(value);
+                        if (showAbout) location.hash = ''; // back to the game
+                    }}
                     puzzles={{
                         [gameModes.ARABIC]: puzzlesOf(gameModes.ARABIC),
                         [gameModes.ROMAN]: puzzlesOf(gameModes.ROMAN),
@@ -60,7 +73,10 @@ function App() {
                 }}
             />
 
-            <main className="main">
+            {showAbout && <About />}
+
+            {/* Only hidden, so the moved matches are still there after coming back. */}
+            <main className="main" hidden={showAbout}>
                 <Help />
 
                 <section className="stage" aria-label="Game">

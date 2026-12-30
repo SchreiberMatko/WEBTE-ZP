@@ -137,6 +137,12 @@ function Help() {
           </li>
         ))}
       </ul>
+
+      {open && (
+        <a className="help__more" href="#about">
+          About the game and an example <Icon name="next" />
+        </a>
+      )}
     </aside>
   );
 }
