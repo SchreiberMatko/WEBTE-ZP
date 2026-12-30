@@ -4,8 +4,6 @@
 
 ### Štruktúra projektu (16. a 21. 12.)
 
-> so how do i correctly work with react when i want to make a logic based game how large should be the components and where to put them (in separate files or some in one some in separate)?
-
 > make the functions i made in match js into react valid functions and structures but be simple use just the logic i used if something more needs to be figured out just tell me.  
 > The structure of the game should be board -> symbolGrid -> Symbol -> Slots  
 > but matches are drawn on board also. Use react the best way it can be used, make the react elements as small as possible but keep only the logic i made not more.
