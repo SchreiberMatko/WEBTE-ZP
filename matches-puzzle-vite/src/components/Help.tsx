@@ -122,22 +122,21 @@ function Help() {
         <Icon name={open ? 'close' : 'info'} />
       </button>
 
-      {open && (
-        <ul className="help__list">
-          {CONTROLS.map(({ name, mouse, touch, picture }) => (
-            <li key={name} className="help__control">
-              <svg className="help__picture" viewBox="0 0 96 64" aria-hidden="true" focusable="false">
-                {picture}
-              </svg>
-              <div>
-                <strong className="help__name">{name}</strong>
-                <p className="for-mouse">{mouse}</p>
-                <p className="for-touch">{touch}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {/* Always on the page, so that it can be printed when it is hidden too (print.css) */}
+      <ul className="help__list" hidden={!open}>
+        {CONTROLS.map(({ name, mouse, touch, picture }) => (
+          <li key={name} className="help__control">
+            <svg className="help__picture" viewBox="0 0 96 64" aria-hidden="true" focusable="false">
+              {picture}
+            </svg>
+            <div>
+              <strong className="help__name">{name}</strong>
+              <p className="for-mouse">{mouse}</p>
+              <p className="for-touch">{touch}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </aside>
   );
 }

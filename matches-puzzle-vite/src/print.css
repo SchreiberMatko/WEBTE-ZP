@@ -1,0 +1,57 @@
+/* Printing (Ctrl+P): only the header, the "How to play" tab and the footer. */
+
+@media print {
+  /* Black on white paper, also when the system is in dark mode */
+  :root {
+    color-scheme: light;
+    --color-text: #111111;
+    --color-text-muted: #595959;
+    --color-bg: #ffffff;
+    --color-line: #888888;
+    --color-line-light: #e5e5e5;
+  }
+
+  body::before,
+  body::after,
+  .stage,
+  .sensor-instructions,
+  .help__tab .icon {
+    display: none;
+  }
+
+  .app {
+    min-height: 0;
+  }
+
+  /* Browsers leave backgrounds out when they print, but this one is the marker of the chosen mode */
+  .modes::before {
+    print-color-adjust: exact;
+  }
+
+  /* The tab is printed open, also when the player has hidden it */
+  .help {
+    position: static;
+    width: auto;
+    border-top: var(--marker) solid var(--color-text);
+  }
+
+  .help .help__tab {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0;
+    border: 0;
+  }
+
+  .help__list[hidden] {
+    display: grid;
+  }
+
+  .help__control {
+    break-inside: avoid;
+  }
+
+  /* The pictures are printed finished, not in the middle of a movement */
+  .help__control * {
+    animation: none;
+  }
+}

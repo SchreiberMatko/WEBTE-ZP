@@ -8,6 +8,7 @@ import { gameModes, type GameMode } from './components/GameModes.ts';
 import { PUZZLES } from './logic/puzzles';
 import { usePuzzleProgress } from './hooks/usePuzzleProgress';
 import './App.css';
+import './print.css';
 import DeviceSensors from "./components/DeviceSensors.tsx";
 
 function App() {

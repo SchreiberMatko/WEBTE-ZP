@@ -29,7 +29,6 @@ const MAX_UNIT = 150;
 // (or the shapes) they made at the last Submit under them.
 function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps) {
     const { start, maxMoves, goal } = puzzle;
-    const [visualizedSolution, setVisualizedSolution] = useState("");
     const recordingAreaRef = useRef<HTMLDivElement>(null);
 
     const [availableWidth, setAvailableWidth] = useState(0);
@@ -167,12 +166,11 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
         setSubmitted(solutionVis);
         setChecked(false);
         setShowHint(false);
-        return "hide solution to continue";
     }
 
     function openSolution() {
         if (puzzle.solution !== "" && puzzle.solution !== "[]") {
-            setVisualizedSolution(visualizeSolution(puzzle.solution, mode));
+            visualizeSolution(puzzle.solution, mode);
             lockBoard();
         }
         setSolutionButtonOpen(true);

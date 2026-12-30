@@ -32,6 +32,10 @@
   list-style: none;
 }
 
+.help__list[hidden] {
+  display: none;
+}
+
 .help__control {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
@@ -189,7 +193,7 @@
 }
 
 /* On a phone the hidden tab is only the icon, so the goal of the puzzle fits beside it */
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
   .help:not(.help--open) .help__title {
     display: none;
   }

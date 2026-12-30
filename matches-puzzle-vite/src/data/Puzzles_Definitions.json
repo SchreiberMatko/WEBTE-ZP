@@ -19,7 +19,7 @@
       "goal" : "the equation true",
       "maxMoves": 1,
       "hint": "6 can be turned into something less",
-      "solution": "0+4=4"
+      "solution": "0+4=4 OR 8-4=4"
     },
     {
       "start": "5+7=2",
