@@ -10,7 +10,9 @@ import { PUZZLES } from './logic/puzzles';
 import { usePuzzleProgress } from './hooks/usePuzzleProgress';
 import './App.css';
 import './print.css';
-import DeviceSensors from "./components/DeviceSensors.tsx";
+import DeviceSensors, {
+    requestSensorPermission
+} from './components/DeviceSensors.tsx';
 
 function App() {
     const [mode, setMode] = useState<GameMode>(gameModes.ARABIC);
@@ -36,6 +38,23 @@ function App() {
 
     const [isTilted, setIsTilted] = useState(false);
     const [resetSignal, setResetSignal] = useState(0);
+    // Enable sensors only after user permission
+    const [sensorsEnabled, setSensorsEnabled] = useState(false);
+
+// Enable Sensors button
+    const handleEnableSensors = async () => {
+        const granted = await requestSensorPermission({
+            tilt: true,
+            shake: true
+        });
+
+        if (!granted) {
+            alert('Motion sensor permission was not granted. Please allow access and try again.');
+            return;
+        }
+
+        setSensorsEnabled(true);
+    };
 
     // The page about the game has its own address (#about), so the link in the "How to play" tab
     // and the back button of the browser work.
@@ -66,6 +85,7 @@ function App() {
             </header>
 
             <DeviceSensors
+                enabled={sensorsEnabled && !showAbout}
                 onTiltLeft={setIsTilted}
                 onShake={() => {
                     setIsTilted(false);
@@ -101,6 +121,18 @@ function App() {
 
                 <div className="sensor-instructions">
                     <p><strong>Mobile Sensors Controls</strong></p>
+
+                    {!sensorsEnabled ? (
+                        <button
+                            type="button"
+                            onClick={handleEnableSensors}
+                        >
+                            ENABLE SENSORS
+                        </button>
+                    ) : (
+                        <p><strong>Motion sensors enabled!</strong></p>
+                    )}
+
                     <p>For better playing experience tilt your phone sideways to the right.</p>
                     <p>Shake will reset puzzle.</p>
                     <p>Tilt to left will reveal answer.</p>
