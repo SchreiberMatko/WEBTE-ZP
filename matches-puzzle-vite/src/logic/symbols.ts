@@ -10,7 +10,6 @@
 //
 // Some symbols can be made in more than one way, so each one has a list of
 // grids. The first grid is the one used when the symbol is drawn.
-import type { GameMode } from '../components/GameModes';
 
 const ARABIC_GRIDS: Record<string, number[][]> = {
   '0': [[0, 1, 2, 4, 5, 6]],
@@ -44,8 +43,3 @@ export function gridToSymbol(matches: number[]): string | undefined {
 export function symbolToGrid(symbol: string): number[] {
   return ARABIC_GRIDS[symbol][0];
 }
-
-// TODO: go through allMatches from left to right (sorted by x) and work out
-// which symbols they make. The parameters start with _ only because they are not
-// used yet, remove the _ when you write the function.
-export function locateSymbols(_mode: GameMode, _allMatches: unknown[]): void {}

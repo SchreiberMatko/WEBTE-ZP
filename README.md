@@ -7,8 +7,6 @@ alebo aby vznikli zadané tvary. Hra má tri režimy: arabské čísla, rímske 
 na počítači aj na telefóne, dá sa nainštalovať ako aplikácia a po prvom načítaní beží aj bez
 internetu. Celé riešenie beží na strane klienta (React, TypeScript).
 
-## Inštalácia a spustenie
-
 Potrebný je [Node.js](https://nodejs.org/) (verzia 22.14 alebo novšia). Projekt je v priečinku
 `matches-puzzle-vite/` a príkazy sa spúšťajú v ňom.
 
@@ -103,7 +101,6 @@ Cesty sú z priečinka `matches-puzzle-vite/`.
    a `MediaRecorder` z toho vytvorí video vo formáte WebM. Dá sa prehrať na stránke aj stiahnuť.
 8. **Senzory** – naklonenie sa vyhodnocuje z osí beta a gamma. Keď telefón stojí takmer zvislo,
    nereaguje, lebo hodnoty sú vtedy nepresné. Úloha sa obnoví po dvoch zatraseniach za sebou.
-   Na iPhone senzory nefungujú, pretože iOS vyžaduje povolenie, o ktoré hra zatiaľ nežiada.
 9. **Tlač** – pri hre sa vytlačí len hlavička, návod na ovládanie a pätička. Stránka o hre sa vytlačí celá, ale
    bez menu.
 

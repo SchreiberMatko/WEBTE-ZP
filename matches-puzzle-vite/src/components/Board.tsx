@@ -3,7 +3,7 @@ import type { GameMode } from './GameModes';
 import SymbolGrid from './SymbolGrid';
 import Match from './Match';
 import Icon from './Icon';
-import { THICKNESS, UNIT } from '../logic/slots';
+import { RANGE, THICKNESS, UNIT } from '../logic/slots';
 import { isMoved, startBoard, type MatchState } from '../logic/row';
 import { RULES, type Puzzle } from '../logic/modes';
 import { nextAngle } from '../logic/rotations';
@@ -24,6 +24,10 @@ type BoardProps = {
 // The longest a match is drawn, in pixels. On a small screen it is shorter, so that the
 // whole board fits.
 const MAX_UNIT = 150;
+
+// How far a match can stick out of the left and right side of the board, in pixels. It is the
+// space beside the board on a phone, where a new symbol would have no room without it.
+const SIDE = 16;
 
 // Draws the symbols with their slots, the matches on top of them, and the equation
 // (or the shapes) they made at the last Submit under them.
@@ -152,6 +156,18 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
         setBoard(rules.place({ lefts, matches: newMatches }, index));
     }
 
+    // Called when a match is let go after a drag. When it is not on the board, nothing changes, so
+    // it slides back. Above and below it can be a bit outside, because it still counts in a slot there.
+    function dropMatch(index: number, x: number, y: number) {
+        const radians = (matches[index].angle * Math.PI) / 180;
+        const halfWidth = Math.abs(Math.sin(radians)) / 2;
+        const halfHeight = Math.abs(Math.cos(radians)) / 2;
+
+        if (Math.abs(x) + halfWidth > (availableWidth / 2 + SIDE) / unitPx) return;
+        if (y - halfHeight < -RANGE || y + halfHeight > rules.height + RANGE) return;
+        moveMatch(index, { x, y });
+    }
+
     function visualizeSolution(solution: string, mode: GameMode){
         let solutionVis;
         if(mode >= 2) {
@@ -263,7 +279,7 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
             outside={places[index] === null && !touched[index]}
             onGrab={() => setGrabbed(index)}
             onRelease={() => setGrabbed(null)}
-            onDrop={(dx, dy) => moveMatch(index, {x: match.x + dx / unitPx, y: match.y + dy / unitPx})}
+            onDrop={(dx, dy) => dropMatch(index, match.x + dx / unitPx, match.y + dy / unitPx)}
             onDragFrame={updateRecording}
             onRotate={() => moveMatch(index, { angle: nextAngle(match.angle, rules.diagonals) })}
             onReset={() => moveMatch(index, match.home)}
