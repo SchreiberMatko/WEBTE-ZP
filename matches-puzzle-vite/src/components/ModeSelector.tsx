@@ -1,4 +1,4 @@
-import { gameModes, type GameMode } from './Game';
+import { gameModes, type GameMode } from './GameModes';
 
 type Props = {
     mode: GameMode;

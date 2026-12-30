@@ -1,5 +1,5 @@
 // What is different in each game mode. Board.tsx uses these and is the same for all.
-import { gameModes } from '../components/Game';
+import { gameModes } from '../components/GameModes';
 import { checkEquation } from './equation';
 import { checkGoal, GEOMETRY_HEIGHT, readShapes } from './geometry';
 import { checkRoman, ROMAN_DIAGONAL, ROMAN_RANGE, readRoman } from './roman';

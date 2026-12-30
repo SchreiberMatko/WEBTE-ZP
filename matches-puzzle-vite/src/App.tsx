@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Board from './components/Board';
 import ModeSelector from './components/ModeSelector';
 import PuzzleControls from './components/PuzzleControls';
-import { gameModes, type GameMode } from './components/Game';
+import { gameModes, type GameMode } from './components/GameModes.ts';
 import { PUZZLES } from './logic/puzzles';
 import { usePuzzleProgress } from './hooks/usePuzzleProgress';
 import './App.css';

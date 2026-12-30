@@ -1,4 +1,4 @@
-import { gameModes, type GameMode } from '../components/Game';
+import { gameModes, type GameMode } from '../components/GameModes';
 import puzzlesData from '../data/Puzzles_Definitions.json';
 import type { Puzzle } from './modes';
 
@@ -11,7 +11,7 @@ type GeometryPuzzleData = {
     goal: string;
     maxMoves: number;
     hint: string;
-    solution: string;
+    solution: [number, number][];
 };
 
 export const PUZZLES: Record<GameMode, Puzzle[]> = {
@@ -36,6 +36,6 @@ export const PUZZLES: Record<GameMode, Puzzle[]> = {
         goal: p.goal,
         maxMoves: p.maxMoves,
         hint: p.hint,
-        solution: p.solution
+        solution: JSON.stringify(p.solution)
     }))
 };

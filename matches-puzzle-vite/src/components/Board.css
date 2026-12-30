@@ -46,6 +46,12 @@
   touch-action: none; /* on a touch screen, dragging a match does not scroll the page */
 }
 
+/* A locked board: the pointer goes through the matches, so they can not be grabbed,
+   turned or right clicked. */
+.board.locked .match {
+  pointer-events: none;
+}
+
 .match img {
   display: block;
   width: 100%;

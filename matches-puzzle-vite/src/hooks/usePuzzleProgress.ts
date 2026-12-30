@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { gameModes, type GameMode } from '../components/Game';
+import { gameModes, type GameMode } from '../components/GameModes';
 
 type Progress = {
     order: number[];

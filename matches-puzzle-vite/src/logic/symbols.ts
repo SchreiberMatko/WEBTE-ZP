@@ -10,7 +10,7 @@
 //
 // Some symbols can be made in more than one way, so each one has a list of
 // grids. The first grid is the one used when the symbol is drawn.
-import type { GameMode } from '../components/Game';
+import type { GameMode } from '../components/GameModes';
 
 const ARABIC_GRIDS: Record<string, number[][]> = {
   '0': [[0, 1, 2, 4, 5, 6]],

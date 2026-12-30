@@ -21,7 +21,7 @@ function step(direction: number) {
 
 // Draws a shape like with a pen, and puts it in the middle of the board. Each part of
 // the path is [how many matches, in which direction]. Going over a match again does
-// not add another one.
+// not add another one. A negative number of matches moves the pen without drawing.
 export function startShape(path: [number, number][]): BoardState {
   const pen = { x: 0, y: 0 };
   const points = [{ ...pen }];
@@ -29,9 +29,9 @@ export function startShape(path: [number, number][]): BoardState {
 
   for (const [count, angle] of path) {
     const { x, y } = step(angle);
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < Math.abs(count); i++) {
       const stick = { x: pen.x + x / 2, y: pen.y + y / 2, angle };
-      if (!sticks.some(s => Math.hypot(s.x - stick.x, s.y - stick.y) < 0.01)) sticks.push(stick);
+      if (count > 0 && !sticks.some(s => Math.hypot(s.x - stick.x, s.y - stick.y) < 0.01)) sticks.push(stick);
       pen.x += x;
       pen.y += y;
       points.push({ ...pen });
