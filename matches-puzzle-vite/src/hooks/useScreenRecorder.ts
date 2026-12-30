@@ -1,40 +1,120 @@
 import { useRef, useState, useEffect, type RefObject } from 'react';
 import html2canvas from 'html2canvas';
 
+const fontDataUrlCache = new Map<string, string>();
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            if (typeof reader.result === 'string') {
+                resolve(reader.result);
+            } else {
+                reject(new Error('Could not convert font to data URL.'));
+            }
+        };
+
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+    });
+}
+
+async function getFontDataUrl(fontUrl: string): Promise<string> {
+    const cached = fontDataUrlCache.get(fontUrl);
+
+    if (cached) return cached;
+
+    const response = await fetch(fontUrl);
+
+    if (!response.ok) {
+        throw new Error(`Could not load font: ${fontUrl}`);
+    }
+
+    const dataUrl = await blobToDataUrl(await response.blob());
+
+    fontDataUrlCache.set(fontUrl, dataUrl);
+
+    return dataUrl;
+}
+
+async function copyCssRule(
+    rule: CSSRule,
+    stylesheetUrl: string | null
+): Promise<string> {
+    if (rule.type !== CSSRule.FONT_FACE_RULE) {
+        return rule.cssText;
+    }
+
+    const fontRule = rule as CSSFontFaceRule;
+    const src = fontRule.style.getPropertyValue('src');
+    const match = src.match(/url\((['"]?)(.*?)\1\)/i);
+
+    if (!match?.[2]) return rule.cssText;
+
+    const fontUrl = new URL(
+        match[2],
+        stylesheetUrl ?? document.baseURI
+    ).href;
+
+    try {
+        const dataUrl = await getFontDataUrl(fontUrl);
+
+        return rule.cssText.replace(
+            /src\s*:\s*[^;]+;/i,
+            `src: url("${dataUrl}");`
+        );
+    } catch (error) {
+        console.warn('Could not embed font for recording:', fontUrl, error);
+        return '';
+    }
+}
+
 async function captureScreenshot(
     element: HTMLElement
 ): Promise<HTMLCanvasElement> {
+    await document.fonts.ready;
+
     return html2canvas(element, {
         backgroundColor: getComputedStyle(document.body).backgroundColor,
         scale: 1,
+
         // A margin on the left and right, so the text does not touch the edge of the video
         x: -24,
         width: element.scrollWidth + 48,
         height: element.scrollHeight,
+
         // The real window, so the media queries give the copy the same layout as on the screen
         windowWidth: window.innerWidth,
         windowHeight: window.innerHeight,
 
-        onclone: clonedDocument => {
+        onclone: async clonedDocument => {
             clonedDocument
                 .querySelectorAll('link[rel="stylesheet"], link[as="style"]')
                 .forEach(link => link.remove());
 
-            const copiedStyles = Array.from(document.styleSheets)
-                .flatMap(sheet => {
-                    try {
-                        return Array.from(sheet.cssRules).map(
-                            rule => rule.cssText
-                        );
-                    } catch {
-                        return [];
-                    }
-                })
-                .join('\n');
+            const cssRules = Array.from(document.styleSheets).flatMap(sheet => {
+                try {
+                    return Array.from(sheet.cssRules).map(rule =>
+                        copyCssRule(rule, sheet.href)
+                    );
+                } catch {
+                    return [];
+                }
+            });
+
+            const copiedStyles = (await Promise.all(cssRules)).join('\n');
 
             const styleElement = clonedDocument.createElement('style');
             styleElement.textContent = copiedStyles;
             clonedDocument.head.appendChild(styleElement);
+
+            await Promise.all([
+                clonedDocument.fonts.load('16px Roboto'),
+                clonedDocument.fonts.load('16px "LexendZetta"'),
+            ]);
+
+            await clonedDocument.fonts.ready;
         },
     });
 }
@@ -50,6 +130,8 @@ export function useScreenRecorder(
     const isCapturingFrameRef = useRef(false);
     const lastFrameTimeRef = useRef(0);
     const pendingFrameTimeoutRef = useRef<number | null>(null);
+    const isStoppingRef = useRef(false);
+    const isStartingRef = useRef(false);
 
     const [isRecording, setIsRecording] = useState(false);
     const [recordedVideo, setRecordedVideo] = useState<string | null>(null);
@@ -142,7 +224,15 @@ export function useScreenRecorder(
     async function startRecording() {
         const element = elementRef.current;
 
-        if (!element || isRecording) return;
+        if (
+            !element ||
+            isRecording ||
+            isStartingRef.current ||
+            isStoppingRef.current ||
+            mediaRecorderRef.current?.state === 'recording'
+        ) {
+            return;
+        }
 
         if (
             !('MediaRecorder' in window) ||
@@ -151,6 +241,8 @@ export function useScreenRecorder(
             alert('Video recording is not supported in this browser.');
             return;
         }
+
+        isStartingRef.current = true;
 
         try {
             if (recordedVideo) {
@@ -199,6 +291,7 @@ export function useScreenRecorder(
             };
 
             recorder.onstop = () => {
+                isStoppingRef.current = false;
                 const blob = new Blob(recordedChunksRef.current, {
                     type: recorder.mimeType || 'video/webm',
                 });
@@ -213,16 +306,24 @@ export function useScreenRecorder(
             mediaRecorderRef.current = recorder;
             lastFrameTimeRef.current = 0;
 
+            isStoppingRef.current = false;
             recorder.start();
+
             setIsRecording(true);
         } catch (error) {
             console.error('Recording failed:', error);
             alert('Could not start recording.');
-        }
+        } finally {
+        isStartingRef.current = false;
+    }
+
     }
 
     function updateRecording() {
-        if (mediaRecorderRef.current?.state !== 'recording') {
+        if (
+            isStoppingRef.current ||
+            mediaRecorderRef.current?.state !== 'recording'
+        ) {
             return;
         }
 
@@ -242,7 +343,10 @@ export function useScreenRecorder(
             pendingFrameTimeoutRef.current = window.setTimeout(() => {
                 pendingFrameTimeoutRef.current = null;
 
-                if (mediaRecorderRef.current?.state === 'recording') {
+                if (
+                    !isStoppingRef.current &&
+                    mediaRecorderRef.current?.state === 'recording'
+                ) {
                     lastFrameTimeRef.current = performance.now();
                     void captureFrame();
                 }
@@ -250,14 +354,39 @@ export function useScreenRecorder(
         }
     }
 
-    function stopRecording() {
+    async function stopRecording() {
+        if (isStoppingRef.current) return;
+
+        isStoppingRef.current = true;
+
         if (pendingFrameTimeoutRef.current !== null) {
             window.clearTimeout(pendingFrameTimeoutRef.current);
             pendingFrameTimeoutRef.current = null;
         }
 
-        if (mediaRecorderRef.current?.state === 'recording') {
-            mediaRecorderRef.current.stop();
+        const recorder = mediaRecorderRef.current;
+
+        if (recorder?.state === 'recording') {
+            // Wait for any frame that is already being captured.
+            while (isCapturingFrameRef.current) {
+                await new Promise<void>(resolve =>
+                    window.setTimeout(resolve, 10)
+                );
+            }
+
+            // Capture the final game state.
+            await captureFrame();
+
+            // Give the video stream time to include the final frame.
+            await new Promise<void>(resolve =>
+                window.setTimeout(resolve, 150)
+            );
+
+            if (recorder.state === 'recording') {
+                recorder.stop();
+            }
+        } else {
+            isStoppingRef.current = false;
         }
 
         setIsRecording(false);
