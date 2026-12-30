@@ -116,7 +116,7 @@
       "shapes": [[2, 90], [2, 330], [2, 210]],
       "goal": "2 triangles",
       "maxMoves": 2,
-      "hint": "",
+      "hint": "gravity",
       "solution": [
         [2, 90], [1, 330], [1, 210],
         [1, 330], [1, 210]
@@ -129,7 +129,7 @@
       ],
       "goal": "3 triangles",
       "maxMoves": 2,
-      "hint": "",
+      "hint": "separate them",
       "solution": [
         [1, 270], [1, 150], [2, 30], [2, 150],
         [1, 270], [1, 30], [1, 270]
@@ -142,7 +142,7 @@
       ],
       "goal": "2 triangles",
       "maxMoves": 4,
-      "hint": "",
+      "hint": "time",
       "solution": [
         [1, 90], [2, 210], [1, 90], [2, 330]
       ]
@@ -156,7 +156,7 @@
       ],
       "goal": "4 triangles",
       "maxMoves": 2,
-      "hint": "",
+      "hint": "4 triangles, one trapezoid",
       "solution": [
         [1, 30], [2, 270], [2, 150], [1, 30], [1, 330],
         [2, 210], [1, 90], [1, 270], [1, 330], [1, 90]
@@ -166,7 +166,7 @@
       "shapes": [[3, 90], [1, 180], [3, 270], [1, 0]],
       "goal": "2 squares",
       "maxMoves": 2,
-      "hint": "",
+      "hint": "remove middle",
       "solution": [
         [1, 90], [1, 180], [1, 270], [1, 0],
         [-2, 90],
@@ -177,7 +177,7 @@
       "shapes": [[2, 90], [2, 180], [2, 270], [2, 0]],
       "goal": "2 squares",
       "maxMoves": 4,
-      "hint": "",
+      "hint": "diagonal",
       "solution": [
         [1, 0], [1, 270], [1, 180],
         [2, 90], [1, 180], [1, 270], [1, 0]
@@ -191,7 +191,7 @@
       ],
       "goal": "3 squares",
       "maxMoves": 3,
-      "hint": "",
+      "hint": "V-shape",
       "solution": [
         [1, 90], [1, 180], [2, 90], [1, 0], [1, 270],
         [2, 180], [1, 270], [1, 0], [1, 270], [1, 0]

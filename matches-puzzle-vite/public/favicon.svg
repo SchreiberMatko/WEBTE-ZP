@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -6 36 36">
+  <style>
+    .square { stroke: #111111; }
+    @media (prefers-color-scheme: dark) { .square { stroke: #f2ebe4; } }
+  </style>
+  <path class="square" d="M6 8v20h20V8" fill="none" stroke-width="2"/>
+  <g transform="rotate(-32 6 8)" stroke="#b38662" fill="#b38662">
+    <path d="M6 8h17" stroke-width="3"/>
+    <circle cx="25" cy="8" r="2.5" stroke="none"/>
+  </g>
+</svg>

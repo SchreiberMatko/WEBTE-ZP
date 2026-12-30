@@ -5,12 +5,15 @@ async function captureScreenshot(
     element: HTMLElement
 ): Promise<HTMLCanvasElement> {
     return html2canvas(element, {
-        backgroundColor: '#ffffff',
+        backgroundColor: getComputedStyle(document.body).backgroundColor,
         scale: 1,
-        width: element.scrollWidth,
+        // A margin on the left and right, so the text does not touch the edge of the video
+        x: -24,
+        width: element.scrollWidth + 48,
         height: element.scrollHeight,
-        windowWidth: element.scrollWidth,
-        windowHeight: element.scrollHeight,
+        // The real window, so the media queries give the copy the same layout as on the screen
+        windowWidth: window.innerWidth,
+        windowHeight: window.innerHeight,
 
         onclone: clonedDocument => {
             clonedDocument

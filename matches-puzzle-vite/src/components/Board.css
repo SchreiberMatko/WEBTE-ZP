@@ -6,14 +6,15 @@
   /* Everything inside is placed by hand (position: absolute), so it does not
      give the board a height: the board gets the height of a symbol. */
   height: calc(var(--height) * var(--unit));
-  margin: 40px 0;
+  --margin: clamp(20px, 100vh - 620px, 48px); /* smaller in a low window */
+  margin: var(--margin) 0;
 }
 
 /* Makes the board's margin a part of it too, for the right click. */
 .board::before {
   content: '';
   position: absolute;
-  inset: -40px 0;
+  inset: calc(-1 * var(--margin)) 0;
 }
 
 /* x is counted from the middle of the board (50%), in match lengths.
@@ -32,7 +33,7 @@
 .slot,
 .match {
   position: absolute;
-  left: calc(50% + var(--x) * var(--unit) - var(--thickness) / 2);
+  left: calc(var(--x) * var(--unit) - var(--thickness) / 2);
   top: calc((var(--y) - 0.5) * var(--unit));
   width: var(--thickness);
   height: var(--unit);
@@ -52,10 +53,26 @@
   pointer-events: none;
 }
 
+/* The photo of the match is pale wood, so it is drawn a bit darker here, with a small shadow
+   under it. Otherwise it would get lost on the warm background. */
 .match img {
   display: block;
   width: 100%;
   height: 100%;
+  filter: var(--wood) drop-shadow(0 1px 1px rgb(20 9 0 / 0.45));
+  transition: scale 140ms var(--ease-out);
+  --wood: brightness(0.8) saturate(1.6) contrast(1.1);
+}
+
+/* On the dark background the wood is bright enough, but a burned head needs a light edge */
+@media (prefers-color-scheme: dark) {
+  .match img {
+    --wood: brightness(0.96) saturate(1.1);
+  }
+
+  .match[data-burned='true'] img {
+    filter: var(--wood) brightness(1.25) drop-shadow(0 0 1px rgb(242 235 228 / 0.7));
+  }
 }
 
 /* The hitbox: the pointer grabs a match up to --grab beside it. Its ends are
@@ -88,58 +105,188 @@
   z-index: 1; /* above the other matches */
 }
 
+/* The match in the hand is lifted a little from the board */
+.match.dragging img {
+  scale: 1.06;
+}
+
 /* What was wrong at the last Submit is red, everything else has no highlight:
    - the slots with a match, in a symbol whose matches make no symbol,
    - a match that is not in any symbol. */
 .symbol[data-wrong='true'] .slot[data-occupied='true'],
 .match[data-outside='true'] {
-  background: rgb(220 0 0 / 50%);
-  outline: 2px solid rgb(220 0 0 / 65%);
+  background: rgb(179 38 30 / 30%);
+  outline: 1px solid var(--color-danger);
+}
+
+/* The game is recorded from here (hooks/useScreenRecorder.ts). html2canvas can not draw
+   everything: color-mix() stops it, and the filter on the matches is left out of the video. */
+.recording-area {
+  grid-area: game;
+  min-width: 0;
+  padding: var(--space) 0 var(--space);
 }
 
 /* The equation under the board. */
 .equation {
-  margin: 0;
-  font-size: 32px;
-  font-weight: bold;
+  min-height: 1.3em;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 /* What is wrong with the equation, or that it is true. The height stays the same
    when it is empty, so Submit does not move. */
 .result {
-  margin: 8px 0 0;
+  margin-top: var(--space-xs);
   min-height: 1.5em;
-  line-height: 1.5;
-  color: rgb(0 130 50);
+  color: var(--color-success);
+  text-align: center;
 }
 
 .equation.error,
 .result.error {
-  color: rgb(210 0 0);
+  color: var(--color-danger);
 }
 
-.submit {
-  margin-top: 16px;
-  padding: 8px 24px;
-  font: inherit;
-  cursor: pointer;
-}
-
-/* What to make, in the geometry mode. */
+/* What to make. The space on the right is for the help tab (Help.css). */
 .goal {
-  margin: 24px 0 0;
-  font-size: 20px;
+  padding-right: 11rem;
+  font-size: clamp(0.8125rem, 0.65rem + 0.7vw, 1.125rem);
+  letter-spacing: -0.01em;
 }
 
-.sensor-instructions {
-  display: none;
+/* The buttons under the board. Their places on the page are in App.css (.stage). */
+.board-controls {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: controls;
+  gap: var(--space-sm);
 }
 
-@media (max-width: 768px) and (pointer: coarse) {
-  .sensor-instructions {
-    display: block;
-    margin: 16px auto;
-    font-size: 14px;
-    line-height: 1.5;
+.recording-controls {
+  grid-area: recording;
+}
+
+/* The dot of the record button is full and pulses while the game is recorded */
+.icon--record path {
+  fill: var(--color-danger);
+  stroke: var(--color-danger);
+}
+
+.icon--stop path {
+  fill: currentColor;
+}
+
+.recording .icon--stop {
+  color: var(--color-danger);
+  animation: recording 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes recording {
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* The hint and the solution, right above the buttons. Their place has a fixed height, so opening
+   them moves nothing. A text that needs more room grows up from the buttons. */
+.notes {
+  display: grid;
+  grid-area: notes;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-content: end;
+  align-items: end;
+  gap: 0 var(--space);
+  height: 2.75rem;
+  margin-top: calc(-2 * var(--space)); /* over the empty space under the result */
+}
+
+.note {
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--color-line);
+  font-size: var(--font-size-base);
+  transition:
+    opacity 240ms var(--ease-out),
+    translate 240ms var(--ease-out);
+}
+
+.note::first-letter {
+  text-transform: uppercase;
+}
+
+@starting-style {
+  .note {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+.recorded-video {
+  display: grid;
+  grid-area: video;
+  justify-items: start;
+  gap: var(--space);
+  margin-top: var(--space);
+  padding-top: var(--space-sm);
+  border-top: var(--marker) solid var(--color-text);
+}
+
+.recorded-video h2 {
+  font-size: var(--font-size-lg);
+}
+
+.recorded-video video {
+  width: 100%;
+  border: 1px solid var(--color-line);
+}
+
+@media (max-width: 600px) {
+  .goal {
+    padding-right: 3.5rem;
+  }
+}
+
+/* On a phone the hint and the solution are under each other, and the board has a smaller margin
+   to give them the room */
+@media (max-width: 800px) {
+  .board {
+    --margin: 24px;
+  }
+
+  .notes {
+    grid-auto-flow: row;
+    height: 3.75rem;
+  }
+
+  .note {
+    padding: var(--space-xs) 0;
+    font-size: 0.875rem;
+  }
+
+  .board-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .recording-area {
+    padding-bottom: 0;
+  }
+
+  /* The buttons are beside the board here, so the texts are under both */
+  .notes {
+    height: auto;
+    margin-top: 0;
+  }
+
+  .board-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
   }
 }

@@ -1,14 +1,17 @@
-import { useState, useRef, useEffect,  type CSSProperties } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, type CSSProperties } from 'react';
 import type { GameMode } from './GameModes';
 import SymbolGrid from './SymbolGrid';
 import Match from './Match';
+import Icon from './Icon';
 import { THICKNESS, UNIT } from '../logic/slots';
-import { isMoved, type MatchState } from '../logic/row';
+import { isMoved, startBoard, type MatchState } from '../logic/row';
 import { RULES, type Puzzle } from '../logic/modes';
 import { nextAngle } from '../logic/rotations';
+import { play } from '../logic/motion';
 import { useScreenRecorder } from '../hooks/useScreenRecorder'
 import './Board.css';
 import { startShape } from '../logic/geometry';
+import { startRoman } from '../logic/roman';
 
 type BoardProps = {
     mode: GameMode;
@@ -18,6 +21,10 @@ type BoardProps = {
     resetSignal: number;
 };
 
+// The longest a match is drawn, in pixels. On a small screen it is shorter, so that the
+// whole board fits.
+const MAX_UNIT = 150;
+
 // Draws the symbols with their slots, the matches on top of them, and the equation
 // (or the shapes) they made at the last Submit under them.
 function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps) {
@@ -26,18 +33,27 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
     const recordingAreaRef = useRef<HTMLDivElement>(null);
 
     const [availableWidth, setAvailableWidth] = useState(0);
+    const [windowHeight, setWindowHeight] = useState(0);
 
-    useEffect(() => {
+    // useLayoutEffect, so the size is known before the board is drawn for the first time.
+    useLayoutEffect(() => {
         const element = recordingAreaRef.current;
         if (!element) return;
 
-        const observer = new ResizeObserver(entries => {
-            setAvailableWidth(entries[0].contentRect.width);
-        });
+        const measure = () => {
+            setAvailableWidth(element.clientWidth);
+            setWindowHeight(document.documentElement.clientHeight);
+        };
+        measure();
 
+        const observer = new ResizeObserver(measure);
         observer.observe(element);
+        window.addEventListener('resize', measure);
 
-        return () => observer.disconnect();
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', measure);
+        };
     }, []);
 
     const {
@@ -88,6 +104,16 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
     // What is wrong with the equation, or null when the puzzle is solved.
     const problem = rules.check(equation, goal);
 
+    // Solved: the matches hop one after another, from left to right.
+    const solved = checked && !error && problem === null;
+    useEffect(() => {
+        if (!solved) return;
+        recordingAreaRef.current?.querySelectorAll('.match').forEach(match => {
+            const x = Number((match as HTMLElement).style.getPropertyValue('--x'));
+            play(match, { translate: ['0 0', '0 -14px', '0 0'] }, 420, (x + 6) * 45);
+        });
+    }, [solved]);
+
     // Grabbed now, or moved since the last Submit. (moveMatch makes a new object, so
     // a moved match is not the same one anymore.)
     const touched = matches.map((match, i) => i === grabbed || match !== submitted.matches[i]);
@@ -127,18 +153,46 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
     }
 
     function visualizeSolution(solution: string, mode: GameMode){
-
+        let solutionVis;
         if(mode >= 2) {
-            const shapeSolution = startShape(JSON.parse(solution));
-            setBoard(shapeSolution);
-            setSubmitted(shapeSolution);
-            lockBoard();
-            setChecked(false);
-            setShowHint(false);
-            return "hide solution to continue";
+            solutionVis = startShape(JSON.parse(solution));
         }
-        return "Solution: " + solution;
+        else if(mode == 1){
+            solutionVis = startRoman([...solution]);
+        }
+        else {
+            solutionVis = startBoard([...solution]);
+        }
+        setBoard(solutionVis);
+        setSubmitted(solutionVis);
+        setChecked(false);
+        setShowHint(false);
+        return "hide solution to continue";
     }
+
+    function openSolution() {
+        if (puzzle.solution !== "" && puzzle.solution !== "[]") {
+            setVisualizedSolution(visualizeSolution(puzzle.solution, mode));
+            lockBoard();
+        }
+        setSolutionButtonOpen(true);
+    }
+
+    function closeSolution() {
+        setBoard(start);
+        setSubmitted(start);
+        unlockBoard();
+        setChecked(false);
+        setShowHint(false);
+        setSolutionButtonOpen(false);
+        onReset();
+    }
+
+    // Tilting the phone to the left opens the solution, tilting it back closes it.
+    useEffect(() => {
+        if (showSolution) openSolution();
+        else if (solutionButtonOpen) closeSolution();
+    }, [showSolution]);
 
     const symbolWidth = 1 + THICKNESS / UNIT;
 
@@ -171,8 +225,12 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
     );
 
     const boardSpan = Math.max(1, maxX - minX);
+    // What the header, the texts, the buttons and the hint leave of the window's height for the
+    // board. On a phone on its side they take less, because the buttons are beside the board.
+    // It is never lower than 180px (120px), then the page scrolls instead.
+    const boardHeight = windowHeight < 500 ? Math.max(120, windowHeight - 220) : Math.max(180, windowHeight - 530);
     const unitPx = availableWidth > 0
-        ? Math.min(UNIT, Math.max(1, (availableWidth - 32) / boardSpan))
+        ? Math.min(MAX_UNIT, boardHeight / rules.height, Math.max(1, (availableWidth - 32) / boardSpan))
         : UNIT;
 
     const style = {
@@ -186,9 +244,9 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
     <>
         <div ref={recordingAreaRef} className="recording-area">
       {goal && (
-        <p className="goal">
-          Move {maxMoves} matches to make {goal}
-        </p>
+        <h2 className="goal">
+          Move {maxMoves} {maxMoves === 1 ? 'match' : 'matches'} to make {goal}
+        </h2>
       )}
       {/* No browser menu on a right click, on the board or on a match. */}
       <div className={`board${locked ? ' locked' : ''}`} style={style} onContextMenu={event => event.preventDefault()}>
@@ -200,6 +258,7 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
             x={match.x}
             y={match.y}
             angle={match.angle}
+            unit={unitPx}
             // Burned until it is back where it started (or right clicked).
             burned={moved(match)}
             outside={places[index] === null && !touched[index]}
@@ -212,35 +271,42 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
           />
         ))}
       </div>
-      <p className={`equation${error ? ' error' : ''}`}>{error ? 'Error' : equation}</p>
-      <p className={`result${problem ? ' error' : ''}`}>{checked && !error && (problem ?? 'Success!')}</p>
+      {/* role="status": a screen reader reads it out after Submit. */}
+      <div role="status">
+        <p className={`equation${error ? ' error' : ''}`}>{error ? 'Error' : equation}</p>
+        <p className={`result${problem ? ' error' : ''}${solved ? ' success' : ''}`}>{checked && !error && (problem ?? 'Success!')}</p>
+      </div>
         </div>
-        {showHint && (
-            <p className="hint">
-                Hint: {puzzle.hint || 'No hint available.'}
-            </p>
-        )}
+        {/* Right above the buttons. The room for it is always there, so opening it moves nothing. */}
+        <div className="notes" aria-live="polite">
+            {showHint && (
+                <p className="note">
+                    Hint: {puzzle.hint || 'No hint available.'}
+                </p>
+            )}
+            {solutionButtonOpen && (
+                <p className="note">
+                    {(puzzle.solution ? `Hide solution to continue solving` : 'No solution available.')}
+                </p>
+            )}
+        </div>
 
-        {(showSolution || solutionButtonOpen) && (
-            <p className="solution">
-                { visualizedSolution || 'No solution available.'}
-            </p>
-        )}
         <div className="board-controls">
             <button
                 type="button"
-                className="submit"
+                className="button button--solid"
+                disabled={locked}
                 onClick={() => {
                     setSubmitted(board);
                     setChecked(true);
                 }}
             >
-                Submit
+                <Icon name="check" /> Submit
             </button>
 
             <button
                 type="button"
-                className="submit"
+                className="button"
                 onClick={() => {
                     unlockBoard();
                     setBoard(start);
@@ -252,73 +318,44 @@ function Board({ mode, puzzle, showSolution, onReset, resetSignal  }: BoardProps
                     onReset();
                 }}
             >
-                Reset
+                <Icon name="reset" /> Reset
             </button>
 
             <button
                 type="button"
-                className="submit"
+                className="button"
+                aria-pressed={showHint}
                 onClick={() => setShowHint(!showHint)}
             >
-                Hint
+                <Icon name="hint" /> Hint
             </button>
 
             <button
                 type="button"
-                className="submit"
-                onClick={() => {
-                    if(puzzle.solution == ""){
-                        setVisualizedSolution("");
-                    }
-                    else if(mode == 2){
-                        if(JSON.parse(puzzle.solution) == ""){
-                            setVisualizedSolution("");
-                        }
-                        else if (!solutionButtonOpen) {
-                            setVisualizedSolution(visualizeSolution(puzzle.solution, mode));
-                            lockBoard();
-                        }
-                        else {
-                            setBoard(start);
-                            setSubmitted(start);
-                            unlockBoard();
-                            setChecked(false);
-                            setShowHint(false);
-                            setSolutionButtonOpen(false);
-                            onReset();
-                        }
-                    }
-                    setSolutionButtonOpen(!solutionButtonOpen)}}
+                className="button"
+                onClick={solutionButtonOpen ? closeSolution : openSolution}
             >
-                {solutionButtonOpen ? 'Hide Solution' : 'Solution'}
+                <Icon name="solution" /> {solutionButtonOpen ? 'Hide Solution' : 'Solution'}
             </button>
         </div>
 
-        <div className="recording-controls">
+        {/* One button: it starts the recording, and while it is running, stops it. */}
+        <div className={`recording-controls${isRecording ? ' recording' : ''}`}>
             <button
                 type="button"
-                className="submit"
-                onClick={startRecording}
-                disabled={isRecording}
+                className="button"
+                onClick={isRecording ? stopRecording : startRecording}
             >
-                Start recording
-            </button>
-
-            <button
-                type="button"
-                className="submit"
-                onClick={stopRecording}
-                disabled={!isRecording}
-            >
-                Stop recording
+                <Icon name={isRecording ? 'stop' : 'record'} /> {isRecording ? 'Stop recording' : 'Start recording'}
             </button>
         </div>
+
         {recordedVideo && (
-            <div className="recorded-video submit">
-                <h3>Your recording</h3>
+            <div className="recorded-video">
+                <h2>Your recording</h2>
                 <video src={recordedVideo} controls />
-                <a href={recordedVideo} download="my-solution.webm">
-                    Download video
+                <a className="button" href={recordedVideo} download="my-solution.webm">
+                    <Icon name="download" /> Download video
                 </a>
             </div>
         )}

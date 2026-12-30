@@ -1,0 +1,209 @@
+/* The tab that shows how to move the matches. Hidden, it is a small tab that hangs from the
+   black line of the game. Open, it stands beside the game, or above it where there is no room,
+   so it never covers the matches. */
+
+.help {
+  position: absolute; /* inside .main */
+  z-index: 1;
+  top: var(--space-lg);
+  right: var(--edge);
+}
+
+.help__tab {
+  border-top: 0;
+}
+
+.help--open {
+  width: 18rem;
+  border-top: var(--marker) solid var(--color-text);
+}
+
+.help--open .help__tab {
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.help__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help__control {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--color-line);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  transition:
+    opacity 240ms var(--ease-out),
+    translate 240ms var(--ease-out);
+}
+
+@starting-style {
+  .help__control {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+.help__name {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-display);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.help kbd {
+  padding: 0 0.35em;
+  border: 1px solid var(--color-line);
+  font: inherit;
+}
+
+/* The pictures. The match has the colours of the real one. */
+
+.help__picture {
+  display: block;
+  width: 100%;
+  fill: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+.help__line {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.25;
+}
+
+.help__stick {
+  stroke: #c9a06a;
+  stroke-width: 4;
+}
+
+.help__head {
+  fill: #12936f;
+}
+
+.help__before {
+  opacity: 0.35;
+}
+
+.help__finger {
+  fill: var(--color-text);
+  opacity: 0.45;
+}
+
+/* The match waits where it was (--from), then it goes to its new place. Three times, then the
+   picture stays still. */
+.help__moving {
+  animation: help-move 2.6s var(--ease-out) 3;
+}
+
+.help__moving--rotate {
+  --from: rotate(0deg);
+  transform: rotate(45deg);
+}
+
+.help__moving--drag {
+  --from: translateX(-37px);
+}
+
+.help__moving--back {
+  --from: translate(38px, 4px) rotate(45deg);
+}
+
+@keyframes help-move {
+  0%,
+  30% {
+    transform: var(--from);
+  }
+}
+
+/* The ring around the finger fills up while it holds the match */
+.help__hold {
+  stroke-dasharray: 1;
+  animation: help-hold 2.6s linear 3;
+}
+
+@keyframes help-hold {
+  0% {
+    stroke-dashoffset: 1;
+  }
+
+  30% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Each player sees only the controls of their own device */
+
+.for-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .for-touch {
+    display: revert;
+  }
+
+  .for-mouse {
+    display: none;
+  }
+}
+
+/* Beside the game: the game makes room for it */
+@media (min-width: 1200px) {
+  .main:has(.help--open) .stage {
+    margin-right: 20rem;
+  }
+}
+
+/* Above the game: the three controls next to each other */
+@media (max-width: 1199px) {
+  .help--open {
+    position: static;
+    width: auto;
+  }
+
+  .help__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space);
+  }
+}
+
+@media (max-width: 800px) {
+  .help__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* On a phone the hidden tab is only the icon, so the goal of the puzzle fits beside it */
+@media (max-width: 600px) {
+  .help:not(.help--open) .help__title {
+    display: none;
+  }
+
+  .help:not(.help--open) .help__tab {
+    width: var(--target);
+    padding: 0;
+  }
+}
+
+/* A phone on its side: the buttons are on the right, so the tab is to the left of them */
+@media (max-height: 500px) and (orientation: landscape) {
+  .help {
+    top: var(--space);
+    right: calc(var(--edge) + 10.5rem);
+  }
+}

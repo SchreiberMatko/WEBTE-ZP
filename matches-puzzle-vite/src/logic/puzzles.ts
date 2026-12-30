@@ -20,7 +20,7 @@ export const PUZZLES: Record<GameMode, Puzzle[]> = {
         goal: p.goal,
         maxMoves: p.maxMoves,
         hint: p.hint,
-        solution: p.solution
+        solution: p.solution.split(" OR ")[0]
     })),
 
     [gameModes.ROMAN]: puzzlesData.roman.map(p => ({
@@ -28,7 +28,7 @@ export const PUZZLES: Record<GameMode, Puzzle[]> = {
         goal: p.goal,
         maxMoves: p.maxMoves,
         hint: p.hint,
-        solution: p.solution
+        solution: p.solution.split(" OR ")[0]
     })),
 
     [gameModes.GEOMETRY]: (puzzlesData.geometry as GeometryPuzzleData[]).map(p => ({

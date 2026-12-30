@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import Board from './components/Board';
+import Help from './components/Help';
+import Logo from './components/Logo';
 import ModeSelector from './components/ModeSelector';
 import PuzzleControls from './components/PuzzleControls';
 import { gameModes, type GameMode } from './components/GameModes.ts';
@@ -24,25 +26,31 @@ function App() {
 
     const totalPuzzles = counts[mode];
 
+    // For the line under the name of each mode.
+    const puzzlesOf = (value: GameMode) => ({
+        current: counts[value] > 0 ? progress[value].position + 1 : 0,
+        total: counts[value]
+    });
+
     const [isTilted, setIsTilted] = useState(false);
     const [resetSignal, setResetSignal] = useState(0);
 
     return (
-        <main className="app">
-            <h1>Matches puzzle</h1>
+        <div className="app">
+            <header className="site-header">
+                <h1 className="title">Matches puzzle</h1>
+                <Logo />
+                <ModeSelector
+                    mode={mode}
+                    onChange={setMode}
+                    puzzles={{
+                        [gameModes.ARABIC]: puzzlesOf(gameModes.ARABIC),
+                        [gameModes.ROMAN]: puzzlesOf(gameModes.ROMAN),
+                        [gameModes.GEOMETRY]: puzzlesOf(gameModes.GEOMETRY)
+                    }}
+                />
+            </header>
 
-            <p className="sensor-instructions">For better playing experience tilt your phone sideways to the right.</p>
-
-            <div className="sensor-instructions">
-                <p><strong>Mobile Sensors Controls</strong></p>
-                <p>Shake will reset puzzle.</p>
-                <p>Tilt to left will reveal answer.</p>
-            </div>
-
-            <ModeSelector
-                mode={mode}
-                onChange={setMode}
-            />
             <DeviceSensors
                 onTiltLeft={setIsTilted}
                 onShake={() => {
@@ -51,24 +59,42 @@ function App() {
                 }}
             />
 
+            <main className="main">
+                <Help />
 
-            {totalPuzzles > 0 && (
-                <Board
-                    key={`${mode}-${currentIndex}`}
-                    mode={mode}
-                    puzzle={PUZZLES[mode][currentIndex]}
-                    showSolution={isTilted}
-                    onReset={() => setIsTilted(false)}
-                    resetSignal={resetSignal}
-                />
-            )}
+                <section className="stage" aria-label="Game">
+                    <div className="stage__surface" aria-hidden="true" />
 
-            <PuzzleControls
-                current={currentProgress.position + 1}
-                total={totalPuzzles}
-                onNext={() => nextPuzzle(mode)}
-            />
-        </main>
+                    {totalPuzzles > 0 && (
+                        <Board
+                            key={`${mode}-${currentIndex}`}
+                            mode={mode}
+                            puzzle={PUZZLES[mode][currentIndex]}
+                            showSolution={isTilted}
+                            onReset={() => setIsTilted(false)}
+                            resetSignal={resetSignal}
+                        />
+                    )}
+
+                    <PuzzleControls
+                        total={totalPuzzles}
+                        onNext={() => nextPuzzle(mode)}
+                    />
+                </section>
+
+                <div className="sensor-instructions">
+                    <p><strong>Mobile Sensors Controls</strong></p>
+                    <p>For better playing experience tilt your phone sideways to the right.</p>
+                    <p>Shake will reset puzzle.</p>
+                    <p>Tilt to left will reveal answer.</p>
+                </div>
+            </main>
+
+            <footer className="site-footer">
+                <p>© 2026 Matej Schreiber, Martin Pupava · WEBTE1</p>
+                <p>React 19 · Vite · Open Props · html2canvas</p>
+            </footer>
+        </div>
     );
 }
 
