@@ -1,12 +1,48 @@
 import { useRef, useState, useEffect, type RefObject } from 'react';
 import html2canvas from 'html2canvas';
 
+async function captureScreenshot(
+    element: HTMLElement
+): Promise<HTMLCanvasElement> {
+    return html2canvas(element, {
+        backgroundColor: '#ffffff',
+        scale: 1,
+        width: element.scrollWidth,
+        height: element.scrollHeight,
+        windowWidth: element.scrollWidth,
+        windowHeight: element.scrollHeight,
+
+        onclone: clonedDocument => {
+            clonedDocument
+                .querySelectorAll('link[rel="stylesheet"], link[as="style"]')
+                .forEach(link => link.remove());
+
+            const copiedStyles = Array.from(document.styleSheets)
+                .flatMap(sheet => {
+                    try {
+                        return Array.from(sheet.cssRules).map(
+                            rule => rule.cssText
+                        );
+                    } catch {
+                        return [];
+                    }
+                })
+                .join('\n');
+
+            const styleElement = clonedDocument.createElement('style');
+            styleElement.textContent = copiedStyles;
+            clonedDocument.head.appendChild(styleElement);
+        },
+    });
+}
+
 export function useScreenRecorder(
     elementRef: RefObject<HTMLElement | null>
 ) {
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const recordedChunksRef = useRef<Blob[]>([]);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const imageDataUrlsRef = useRef<Map<string, string>>(new Map());
     const streamRef = useRef<MediaStream | null>(null);
     const isCapturingFrameRef = useRef(false);
     const lastFrameTimeRef = useRef(0);
@@ -14,6 +50,59 @@ export function useScreenRecorder(
 
     const [isRecording, setIsRecording] = useState(false);
     const [recordedVideo, setRecordedVideo] = useState<string | null>(null);
+
+    async function prepareImages(element: HTMLElement) {
+        const images = Array.from(element.querySelectorAll('img'));
+
+        for (const img of images) {
+            if (img.src.startsWith('data:')) continue;
+
+            if (!img.complete || !img.naturalWidth) {
+                await img.decode();
+            }
+
+            const originalSrc = img.getAttribute('src');
+            const resolvedSrc = img.src;
+
+            let dataUrl =
+                imageDataUrlsRef.current.get(resolvedSrc) ??
+                (originalSrc
+                    ? imageDataUrlsRef.current.get(originalSrc)
+                    : undefined);
+
+            if (!dataUrl) {
+                const imageCanvas = document.createElement('canvas');
+                imageCanvas.width = img.naturalWidth;
+                imageCanvas.height = img.naturalHeight;
+
+                const context = imageCanvas.getContext('2d');
+
+                if (!context) {
+                    throw new Error(
+                        'Could not prepare image for recording.'
+                    );
+                }
+
+                context.drawImage(img, 0, 0);
+
+                dataUrl = imageCanvas.toDataURL('image/png');
+
+                imageDataUrlsRef.current.set(resolvedSrc, dataUrl);
+
+                if (originalSrc) {
+                    imageDataUrlsRef.current.set(originalSrc, dataUrl);
+                }
+            }
+
+            img.removeAttribute('srcset');
+            img.removeAttribute('loading');
+            img.removeAttribute('crossorigin');
+
+            img.src = dataUrl;
+
+            await img.decode();
+        }
+    }
 
     async function captureFrame() {
         const element = elementRef.current;
@@ -24,16 +113,21 @@ export function useScreenRecorder(
         isCapturingFrameRef.current = true;
 
         try {
-            const screenshot = await html2canvas(element, {
-                backgroundColor: '#ffffff',
-                scale: 1,
-            });
+            await prepareImages(element);
+
+            const screenshot = await captureScreenshot(element);
 
             const context = canvas.getContext('2d');
 
             if (context) {
                 context.clearRect(0, 0, canvas.width, canvas.height);
-                context.drawImage(screenshot, 0, 0, canvas.width, canvas.height);
+                context.drawImage(
+                    screenshot,
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
             }
         } catch (error) {
             console.error('Screenshot failed:', error);
@@ -61,31 +155,36 @@ export function useScreenRecorder(
                 setRecordedVideo(null);
             }
 
-            const screenshot = await html2canvas(element, {
-                backgroundColor: '#ffffff',
-                scale: 1,
-            });
+            await prepareImages(element);
+
+            const screenshot = await captureScreenshot(element);
 
             const canvas = document.createElement('canvas');
             canvas.width = screenshot.width;
             canvas.height = screenshot.height;
 
             const context = canvas.getContext('2d');
+
             if (!context) return;
 
             context.drawImage(screenshot, 0, 0);
+
             canvasRef.current = canvas;
 
             const stream = canvas.captureStream(30);
             streamRef.current = stream;
 
-            const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+            const mimeType = MediaRecorder.isTypeSupported(
+                'video/webm;codecs=vp9'
+            )
                 ? 'video/webm;codecs=vp9'
                 : 'video/webm';
 
             const recorder = new MediaRecorder(
                 stream,
-                MediaRecorder.isTypeSupported(mimeType) ? { mimeType } : undefined
+                MediaRecorder.isTypeSupported(mimeType)
+                    ? { mimeType }
+                    : undefined
             );
 
             recordedChunksRef.current = [];
@@ -110,6 +209,7 @@ export function useScreenRecorder(
 
             mediaRecorderRef.current = recorder;
             lastFrameTimeRef.current = 0;
+
             recorder.start();
             setIsRecording(true);
         } catch (error) {
@@ -127,14 +227,14 @@ export function useScreenRecorder(
         const elapsed = now - lastFrameTimeRef.current;
         const frameInterval = 150;
 
-        // if interval elapsed we create new frame
+        // If interval elapsed, create a new frame.
         if (elapsed >= frameInterval) {
             lastFrameTimeRef.current = now;
             void captureFrame();
             return;
         }
 
-        // or we schedule one frame after time elapsed
+        // Otherwise, schedule a frame after the remaining time.
         if (pendingFrameTimeoutRef.current === null) {
             pendingFrameTimeoutRef.current = window.setTimeout(() => {
                 pendingFrameTimeoutRef.current = null;
@@ -152,6 +252,7 @@ export function useScreenRecorder(
             window.clearTimeout(pendingFrameTimeoutRef.current);
             pendingFrameTimeoutRef.current = null;
         }
+
         if (mediaRecorderRef.current?.state === 'recording') {
             mediaRecorderRef.current.stop();
         }
